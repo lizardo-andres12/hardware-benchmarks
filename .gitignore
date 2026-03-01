@@ -41,5 +41,5 @@
 *.dwo
 
 # large directories
-./build/*
-./lib/*
+build/*
+lib/*
