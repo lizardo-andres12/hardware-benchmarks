@@ -39,3 +39,7 @@
 
 # debug information files
 *.dwo
+
+# large directories
+./build/*
+./lib/*
