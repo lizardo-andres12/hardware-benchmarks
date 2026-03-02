@@ -1,13 +1,9 @@
 #include "benchmark/benchmark.h"
-#include "cache_config.hpp"
+#include "hardware_specs.hpp"
 
 #include <cstdlib>
-#include <memory>
 #include <numeric>
-#include <pthread.h>
 #include <random>
-#include <sched.h>
-#include <sys/mman.h>
 #include <vector>
 
 /**
@@ -38,22 +34,6 @@
 struct alignas(64) Node {
     Node* next;
 };
-
-/**
- * Sets the cache sizes to test against for hardware specific results.
- *
- * Must run scripts/generate_cache_config.py to generate cache_config.hpp
- * before attempting to run this file.
- */
-static void HardwareSpecificArguments(benchmark::Benchmark* b) {
-    static_assert(config::L1D_SIZE > 0, "L1D size cannot be 0");
-    static_assert(config::L2_SIZE > 0, "L2 size cannot be 0");
-    static_assert(config::L3_SIZE > 0, "L3 size cannot be 0");
-
-    b->Arg(config::L1D_SIZE);
-    b->Arg(config::L2_SIZE);
-    b->Arg(config::L3_SIZE);
-}
 
 /**
  * Calculates round-trip memory latency through a pointer-chasing behavior. Hardware prefetching is
@@ -93,12 +73,12 @@ static void BM_MemoryLatency(benchmark::State& state) {
 	benchmark::DoNotOptimize(cur);
     }
 
-    state.SetBytesProcessed(state.iterations() * sizeof(Node));
+    state.SetBytesProcessed(state.iterations() * static_cast<size_t>(8));
 
     std::free(memory);
 }
 
-BENCHMARK(BM_MemoryLatency)->Apply(HardwareSpecificArguments);
+BENCHMARK(BM_MemoryLatency)->Apply(config::HardwareSpecificArguments);
 
 BENCHMARK_MAIN();
 
