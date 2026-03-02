@@ -57,6 +57,8 @@ def get_cache_sizes():
             caches['L2'] = parse_size(line)
         elif 'l3 cache' in line:
             caches['L3'] = parse_size(line)
+
+    caches['MEM'] = caches['L3'] * 2  # hardcode a buffer that will spill into RAM
             
     return caches
 

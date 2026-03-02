@@ -19,13 +19,15 @@ def parse_times(benchmarks: list) -> dict[str, float]:
         dict[str, float]: the mapping from memory level to average overall memory access time.
     """
     
-    times = {'l1': float(0), 'l2': float(0), 'l3': float(0)}
+    times = {'l1': float(0), 'l2': float(0), 'l3': float(0), 'mem': float(0)}
     l1_data = benchmarks[0]
     times['l1'] = float(l1_data.get('real_time', 0))
     l2_data = benchmarks[1]
     times['l2'] = float(l2_data.get('real_time', 0))
     l3_data = benchmarks[2]
     times['l3'] = float(l3_data.get('real_time', 0))
+    mem_data = benchmarks[3]
+    times['mem'] = float(mem_data.get('real_time', 0))
 
     return times
 
@@ -43,7 +45,7 @@ def parse_buffer_sizes(benchmarks: list) -> dict[str, int]:
         dict[str, int]: the mapping from memory level to buffer size in bytes.
     """
     
-    sizes = {'l1': 0, 'l2': 0, 'l3': 0}
+    sizes = {'l1': 0, 'l2': 0, 'l3': 0, 'mem': 0}
 
     l1_data = benchmarks[0]
     l1_name = l1_data.get('name', '/').split('/')
@@ -57,6 +59,9 @@ def parse_buffer_sizes(benchmarks: list) -> dict[str, int]:
     l3_name = l3_data.get('name', '/').split('/')
     sizes['l3'] = int(l3_name[1])
 
+    mem_data = benchmarks[3]
+    mem_name = mem_data.get('name', '/').split('/')
+    sizes['mem'] = int(mem_name[1])
 
     return sizes
 
@@ -96,12 +101,16 @@ if __name__ == '__main__':
     l3_time = times['l3']
     l3_size = sizes['l3']
 
-    if l1_time <= 0 or l2_time <= 0 or l3_time <= 0:
+    mem_time = times['mem']
+    mem_size = sizes['mem']
+
+    if l1_time <= 0 or l2_time <= 0 or l3_time <= 0 or mem_time <= 0:
         print(f'Failed to parse time outputs from benchmark. Was the out.json file generated correctly?')
         sys.exit(1)
 
     l2_amat = (l1_size / l2_size * l1_time) + (l2_size - l1_size) / l2_size * l2_time
     l3_amat = (l1_size / l3_size * l1_time) + (l2_size - l1_size) / l3_size * l2_time + (l3_size - l2_size - l1_size) / l3_size * l3_time
+    mem_amat = (l1_size / mem_size * l1_time) + (l2_size - l1_size) / mem_size * l2_time + (l3_size - l2_size - l1_size) / mem_size * l3_time + (mem_size - l3_size - l2_size - l1_size) / mem_size * mem_time
 
-    print(f'l1 AMAT: {l1_time}, l2 AMAT: {l2_amat}, l3 AMAT: {l3_amat}')
+    print(f'l1 AMAT: {l1_time}, l2 AMAT: {l2_amat}, l3 AMAT: {l3_amat}, RAM AMAR: {mem_amat}')
 
