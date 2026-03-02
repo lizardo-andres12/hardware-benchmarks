@@ -43,4 +43,4 @@
 # large directories
 build/*
 lib/*
-include/*
+include/cache_config.hpp
